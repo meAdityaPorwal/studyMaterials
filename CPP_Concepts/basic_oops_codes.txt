@@ -1,0 +1,48 @@
+// Basic Class and Object Code
+
+#include<bits/stdc++.h>
+using namespace std;
+
+class Employee
+{
+    private:
+        int salary;
+    
+    public:
+        string name;
+
+        void setName(string s)
+        {
+             name = s;   
+        }
+        void setSalary(int val)
+        {
+            salary = val;
+        }
+
+        string getName()
+        {
+             return name;   
+        }
+        int getSalary()
+        {
+            return salary; 
+        }
+};
+
+int main()
+{
+    Employee e1;
+    e1.setName("Aditya");
+    e1.setSalary(2000000);
+    cout<<"Name: "<<e1.getName()<<", Salary : "<<e1.getSalary()<<endl;
+    
+    Employee e2;
+    e1.setName("Aadi");
+    e1.setSalary(3000000);
+    cout<<"Name: "<<e1.getName()<<", Salary : "<<e1.getSalary()<<endl;
+    return 0;
+}
+
+----------------------------------------------------------
+

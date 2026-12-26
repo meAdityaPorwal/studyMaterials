@@ -1,0 +1,20 @@
+1) Count subarrays with given sum
+
+Logic: 
+a) As we are checking the subarrays whose sum is equal to give sum, we need to store first 0th sum value as 1 in hashmap
+because whenever our prefixSum - given sum becomes zero, it will shows as that, we got our sum here.
+b) count variable value only increase when the 1st condition is satisfied.
+c) if the prefixSum is not present in the map, then store it and increase its count by 1.
+
+
+2) Count subarrays with given xor K
+
+Logic:
+a) Need to use the same logic as above, here, instead of subtracting (prefixSum - k), we need to perform XOR operation.
+
+3) Largest Odd Number in a String
+
+Logic: 
+a) First find the last odd number present in the given string. Because it should be a part of our largest odd string.
+b) Remove all the zeros from start point, untill we will not get our first non-zero element.
+c) Now, whatever range (indices) is left, is our answer, so store it and return.

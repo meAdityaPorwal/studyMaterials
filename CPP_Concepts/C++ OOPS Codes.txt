@@ -1,0 +1,679 @@
+	// OOPS 
+		1) Inheritance Basic Code
+		2) Encapsulation
+		3) Abstraction
+		4) Deep Copy and Shallow Copy
+		5) Friend Function
+		6) Virtual Function (Polymorphism)
+------------------------------------------------------------------------------------------------------
+NOTE : 
+
+1) For inheriting a class
+	a) In C++, use colon(:) <type its access specifier>  <class name>
+		example: class B : public A
+	
+	b) In Java, extend keyword is used
+		example: class B extends A
+
+	c) In Python, we have to pass class name in Parenthesis
+		example: class B(A): 
+------------------------------------------------------------------------------------------------------
+## Inheritance Code
+-- Inheritance means one class gets the properies and behaviour of another class, the same way a child inherit features from their parents.
+-- Inheritance is when a child class reuses the properties and methods of a parent class and can add its own, which models an is-a relationship.
+
+
+#include<bits/stdc++.h>
+using namespace std;
+
+class A
+{
+    public:
+    void print()
+    {
+        cout<<"Print Method fom Class A"<<endl;
+    }
+};
+
+class B : public A
+{
+  public:
+  void show()
+  {
+      cout<<"Show Method from Class B"<<endl;
+  }
+};
+
+int main()
+{
+    B b;
+    b.show();
+    b.print();
+    return 0;
+}
+-------------------------------------------------------------------------------------------
+
+## Encapsulation
+
+-- Encapsulation means wrapping data and the functions that work on that data together in one unit (a class), and hiding the data from direct access outside the class.
+-- Outside code can't touch the data directly. It has to go through the class's public functions, usually getters and setters.
+
+-- Real-life example: a capsule (medicine) keeps the powder inside a shell, so you can't touch it directly. Another example is an ATM: you can't open the machine and take money out. You use the buttons it provides, and it checks your PIN and balance first.
+
+
+Adv
+1) It restricts direct access to some of the object's components, which means that the internal representation of the object is hidden from the outside. 
+
+2) This mechanism of hiding the internal details and showing only the functionality is known as data hiding.
+
+3) This means that the internal representation of an object is hidden from the outside, only exposing a limited interface.
+
+Data Hiding: 
+By making data members (variables) private, encapsulation helps to hide the internal state of the object from the outside world. External code cannot directly access private members; they can only be accessed or modified through public methods (getters and setters).
+
+Control Over Data: 
+By providing public methods (getters and setters), encapsulation allows controlled access to the data. This ensures that the data is always in a valid state. For example, you can add validation logic in the setter methods to prevent invalid data from being set.
+
+Modularity: 
+Encapsulation helps in modularizing the code. Each class is a separate entity that contains both data and methods that operate on that data. This makes the code easier to manage and understand.
+
+------------------------------
+
+#include <iostream>
+using namespace std;
+
+class Person {
+private:
+    string name; // private data member
+    int age;     // private data member
+
+public:
+    // Constructor to initialize data members
+    Person(string name, int age) {
+        this->name = name;
+        this->age = age;
+    }
+
+    // Getter for name
+    string getName() {
+        return name;
+    }
+
+    // Setter for name
+    void setName(string name) {
+        this->name = name;
+    }
+
+    // Getter for age
+    int getAge() {
+        return age;
+    }
+
+    // Setter for age
+    void setAge(int age) {
+        if (age >= 0) { // Validation: Age cannot be negative
+            this->age = age;
+        } else {
+            cout << "Age cannot be negative." << endl;
+        }
+    }
+
+    // Method to display Person's information
+    void displayInfo() {
+        cout << "Name: " << name << ", Age: " << age << endl;
+    }
+};
+
+int main() {
+    // Creating an object of Person class
+    Person p("Alice", 30);
+
+    // Displaying initial information
+    p.displayInfo();
+
+    // Modifying attributes using setters
+    p.setName("Bob");
+    p.setAge(25);
+
+    // Displaying modified information
+    p.displayInfo();
+
+    // Trying to set an invalid age
+    p.setAge(-5);
+
+    return 0;
+}
+
+Explanation : 
+
+1) Private Data Members: 
+The name and age members are private. This means they cannot be accessed directly from outside the Person class.
+
+2) Public Methods: 
+The getName, setName, getAge, and setAge methods are public. These methods provide controlled access to the private data members.
+
+3) Data Validation: 
+The setAge method includes validation logic to ensure that the age is not set to a negative value. This helps in maintaining the integrity of the data.
+
+4) Displaying Information: 
+The displayInfo method is a public method that displays the values of the private data members. This method does not expose the internal representation of the object but provides a simple interface to interact with it.
+
+-----------------------------------------------------------------------------------------------------
+
+## Abstraction
+Definition: Showing only the essential features of an object and hiding the
+implementation details (what it does, not how it does it).
+
+-- Abstraction means exposing only essential behavior and hiding implementation details. In C++ it's done with abstract classes, which have at least one pure virtual function, can't be instantiated, and force derived classes to provide the implementation.
+-- Pure Virtual Functions: These are virtual functions declared using = 0 in an abstract class. They define functions that derived classes are expected to implement.
+-- Concrete Member Functions: These are member functions with complete implementation in an abstract class. Derived classes inherit these functions, but they are also allowed to override them if necessary.
+
+-- In C++, abstraction is achieved using abstract classes (and interfaces).
+1) There is no "abstract" keyword in C++.
+
+2) A class becomes abstract when it has AT LEAST ONE pure virtual function:
+       virtual void draw() = 0;
+
+3) A pure virtual function has no implementation in the base class.
+   Derived classes must override it.
+   If a derived class doesn't override ALL pure virtual functions, then it is also abstract.
+
+4) We can't create an object of an abstract class:
+       Shape s;               // ❌ error
+   but we CAN use pointers/references to it:
+       Shape* s = new Circle();   // ✅
+
+5) An abstract class can have constructors, data members and normal (non-pure) functions.
+6) Interface in C++ => a class with ONLY pure virtual functions (no "interface" keyword).
+7) Always give the abstract base class a virtual destructor: virtual ~Shape() {}
+
+Advantages:
+1) Hides complexity: the user only sees what an object does, not how.
+2) Forces derived classes to implement required functions (acts like a contract).
+3) Enables runtime polymorphism through base class pointers.
+4) Easy to extend: add a new shape (e.g., Triangle) without changing existing code.
+
+
+#include <iostream>
+using namespace std;
+
+// Abstract class
+class Shape {
+public:
+    // Pure virtual function
+    virtual void draw() = 0;
+
+    // Non-pure virtual function (can be overridden but not required)
+    virtual void info() {
+        cout << "This is a shape." << endl;
+    }
+
+    virtual ~Shape() {} 
+};
+
+// Derived class: Circle
+class Circle : public Shape {
+public:
+    void draw() override {
+        cout << "Drawing a circle." << endl;
+    }
+
+    void info() override {
+        cout << "This is a circle." << endl;
+    }
+};
+
+// Derived class: Rectangle
+class Rectangle : public Shape {
+public:
+    void draw() override {
+        cout << "Drawing a rectangle." << endl;
+    }
+
+    void info() override {
+        cout << "This is a rectangle." << endl;
+    }
+};
+
+int main() {
+    // Shape shape; // This will give a compile-time error because Shape is abstract
+
+    Shape* shape1 = new Circle();
+    Shape* shape2 = new Rectangle();
+
+    shape1->draw();
+    shape1->info();
+
+    shape2->draw();
+    shape2->info();
+
+    // Clean up
+    delete shape1;
+    delete shape2;
+
+    return 0;
+}
+
+
+-----------------------------------------------------------------------------------------------------
+
+## Deep Copy vs Shallow Copy
+
+Shallow Copy
+
+Shallow copying refers to copying the values of one object's data members into another object of the same type. When you have inheritance involved, this can lead to issues if the derived class adds new data members or overrides methods.
+
+B b2 = b1; 
+
+Deep Copy
+
+Deep copying involves creating a new object and copying the values of all data members from the source object to the new object. This ensures that the new object has its own separate copy of the data. 
+
+b2.x = b1.x;
+
+-----------------------------------------------------------------------
+Code
+
+#include<bits/stdc++.h>
+using namespace std;
+
+class A
+{
+    public:
+    int x;
+    void printA()
+    {
+        cout<<"x : "<<x<<endl;
+    }
+};
+
+class B : public A
+{
+  public:
+  int y;
+  void printB()
+  {
+      cout<<"y : "<<y<<endl;
+  }
+};
+
+-----------------------------------------------------------------------
+
+// Shallow Copy Main Function
+
+int main()
+{
+    B b1;
+    b1.x = 10;
+    b1.y = 20;
+    
+    // Shallow Copy
+    B b2 = b1; 
+    b2.x = 30; // This will also change b1's x value
+    
+    b1.printB(); // Output: x = 30, y = 20
+    b2.printB(); // Output: x = 30, y = 20
+    
+    return 0;
+}
+-----------------------------------------------------------------------
+
+// Deep Copy Main Function
+
+int main()
+{
+    B b1;
+    b1.x = 10;
+    b1.y = 20;
+    
+    // // Normal
+    // b1.printA();
+    // b1.printB();
+    
+    // Deep Copy
+    B b2;
+    b2.x = b1.x; // Copying x from b1 to b2
+    b2.y = b1.y; // Copying y from b1 to b2
+    
+    b2.x = 30; // This will only change b2's x value
+    
+    b1.printA(); // Output: x = 10
+    b2.printB(); // Output: y = 20 
+    
+    b2.printA(); // Output: x = 30
+    b2.printB(); // Output: y = 20
+    
+    return 0;
+}
+-----------------------------------------------------------------------------------------------------
+
+## Friend Function
+
+A friend function in C++ is a function that is not a member of a class but has access to the private and protected members of that class. 
+
+It can be declared inside the class or outside the class. 
+
+Friend functions are useful when you want a function to have access to the private members of a class without making that function a member of the class. 
+
+They are commonly used in operator overloading and utility functions that operate on class objects.
+
+
+#include <iostream>
+using namespace std;
+
+class A
+{
+  private:
+  int data;
+  
+  public:
+  A(int d)
+  {
+      data = d;
+  }
+  
+  friend void displayData(A& obj);
+};
+
+void displayData(A& obj)
+{
+    cout<<"Data is : "<< obj.data <<endl;
+}
+
+int main()
+{
+    A obj(42);
+    displayData(obj);
+    return 0;
+}
+
+or
+
+#include<bits/stdc++.h>
+using namespace std;
+
+class A
+{
+  private:
+  friend void print();
+};
+
+void print()
+{
+    cout<<"print Method which is outside of class A"<<endl;
+}
+
+int main()
+{
+    A a;
+    print();
+    return 0;
+}
+---------------------------------------------------------------------------------------------------
+
+## Virtual Function
+
+A virtual function in C++ is a member function that you expect to be overridden in derived classes. 
+
+It is declared using the virtual keyword in the base class and allows derived classes to provide a specific implementation of the function. 
+
+Virtual functions enable polymorphism, which is the ability of a program to dynamically call the appropriate method at runtime, depending on the type of the object that invokes the method.
+
+
+
+#include <bits/stdc++.h>
+using namespace std;
+
+class A
+{
+  public:
+    virtual void print()
+    {
+        cout << "Class A's print Method" << endl;
+    }
+};
+
+class B : public A
+{
+  public:
+    void print() override
+    {
+        cout << "Class B's print Method" << endl;
+    }
+};
+
+int main()
+{
+    B b;
+    b.print(); // Calls B's print method
+    return 0;
+}
+
+This is also valid
+
+int main()
+{
+    A *aPtr = new B();
+    aPtr->print(); // Calls B's print method due to polymorphism
+    delete aPtr;
+    return 0;
+}
+--------------------------------------------------------------------------------------------------
+
+## Virtual Table
+
+The compiler creates a virtual table (vtable) for classes with virtual functions. This table holds pointers to the virtual functions of the class.
+
+Each object of a class with virtual functions has a pointer to the vtable (often called the vptr).
+
+Example:
+
+This is the example of vPointer (vPtr)
+
+int main()
+{
+    A *aPtr = new B();
+    aPtr->print(); // Calls B's print method due to polymorphism
+    delete aPtr;
+    return 0;
+}
+----------------------------------------------------------------------------------------------------
+
+## Polymorphism
+
+Polymorphism means "many forms": the same name behaves differently depending on the situation.
+Real-life example: a person is a son at home, an employee at the office and a customer in a shop. It's one person who acts differently in each place.
+
+# Compile Time Polymorphism (same function name with different parameters)
+The compiler picks the right function while compiling, based on the number or types of the arguments. It's also called static binding or early binding.
+-- the compiler decides while it builds the program, by looking at the arguments.
+-- same function name with different parameters
+
+example
+a) Function overloading - function name is same but parameters and their types are different.
+
+class Calculator 
+{
+    public:
+        int add(int a, int b)          { return a + b; }
+        double add(double a, double b) { return a + b; }
+        int add(int a, int b, int c)   { return a + b + c; }
+};
+
+int main() 
+{
+    Calculator c;
+    c.add(2, 3);        // calls add(int, int)
+    c.add(2.5, 3.5);    // calls add(double, double)
+    c.add(1, 2, 3);     // calls add(int, int, int)
+}
+
+b) operator overloading
+class Point {
+public:
+    int x, y;
+    Point(int x, int y) : x(x), y(y) {}
+
+    Point operator+(const Point& other) {
+        return Point(x + other.x, y + other.y);
+    }
+};
+
+int main() {
+    Point p1(1, 2), p2(3, 4);
+    Point p3 = p1 + p2;   // (4, 6)
+}
+--------
+# Run Time Polymorphism (same function signature in a parent class and a child class)
+-- Which function runs is decided while the program runs, based on the actual type of the object, not the pointer's type. It's also called dynamic binding or late binding.
+-- It's done through function overriding plus virtual functions, called through a base class pointer or reference. That's the Parent* p = new Child() pattern you saw earlier.
+
+--Runtime: the program decides while it's running, by looking at the actual type of the object.
+-- same function signature in a parent class and a child class
+
+example:
+
+class Shape {
+public:
+    virtual void draw() { cout << "Drawing shape" << endl; }
+    virtual ~Shape() {}
+};
+
+class Circle : public Shape {
+public:
+    void draw() override { cout << "Drawing circle" << endl; }
+};
+
+class Square : public Shape {
+public:
+    void draw() override { cout << "Drawing square" << endl; }
+};
+
+int main() {
+    Shape* shapes[] = { new Circle(), new Square() };
+
+    for (Shape* s : shapes)
+        s->draw();       // "Drawing circle", then "Drawing square"
+
+    for (Shape* s : shapes) delete s;
+}
+---------------------------
+
+## Difference between Compile time and Run time Polymorphism
+
+                        Compile Time                 Run Time
+
+Mechanism           Method Overloading              Method Overriding
+Determination       Resolved at Compile time        Resolved at Runtime
+Binding             Static Binding                  Dynamic Binding
+Inheritance         Not Required                    Required
+
+-- We can't override a static method, compiler doesn't allow to do this.
+
+
+** How to trigger a static method from the child class?
+-- Static methods are inherited, so the child can call it as Parent::greet(), Child::greet() or just greet().
+-- Calling it with the class name where it is defined (Parent::greet()) is the clearest way,
+   and it's required if the child has its own method with the same name (name hiding).
+-- Static methods can't be virtual, so they can't be overridden, only hidden.
+
+
+Two key points about static methods
+-- No object is needed. A static method belongs to the class, not to any object, so you can call it as Parent::greet() without creating anything.
+-- There's no this, and it can't be virtual. That means it can't be overridden for runtime polymorphism. If Child defines its own static void greet(), it only hides the parent's version.
+
+#include <iostream>
+using namespace std;
+
+class Parent
+{
+public:
+    static void greet()
+    {
+        cout << "Hello from Parent's static method" << endl;
+    }
+};
+
+class Child : public Parent
+{
+public:
+    void callGreet()
+    {
+        Parent::greet();   // call the static method with the class name where it is defined
+    }
+};
+
+int main()
+{
+    Child c;
+    c.callGreet();         // Hello from Parent's static method
+
+    Parent::greet();       // also works from outside, with no object needed
+    return 0;
+}
+
+
+
+
+
+----------------------------------------------------------------
+## This pointer
+-- this means "the object that is calling this function right now."
+
+Think of it like the word "me":
+-- When Aditya says "my name", "my" means Aditya.
+-- When Rahul says "my name", "my" means Rahul.
+-- It's the same word, but it refers to whoever is speaking. this works the same way for objects.
+
+# Why it's needed
+-- A class's functions exist only once in memory, and every object shares them. When you call:
+s1.show();
+s2.show();
+the same show() code runs both times. So how does it know whether to print s1's data or s2's?
+
+-- C++ secretly passes the object's address to the function. Inside the function, that address is called this.
+
+ex.
+class Student {
+    string name;
+public:
+    void setName(string n) {
+        name = n;            // really means: this->name = n;
+    }
+    void show() {
+        cout << name;        // really means: cout << this->name;
+    }
+};
+
+int main() {
+    Student s1, s2;
+    s1.setName("Aditya");    // this = &s1, so it sets s1's name
+    s2.setName("Rahul");     // this = &s2, so it sets s2's name
+    s1.show();               // Aditya
+    s2.show();               // Rahul
+}
+------------
+
+when we are defining the class variable and local variable with the same name then only we need to define it as with this-> pointer.
+
+like this
+
+private: 
+string userName;
+int balance;
+
+BankAccount(string name, double value)
+{
+    userName = name;     // ✅ no this-> needed , optional
+    balance = value;
+}
+
+BankAccount(string userName, double balance)
+{
+    this->userName = userName;       // ✅ need this-> needed
+    this->balance = balance;
+}
+
+-----------------------
+
+
