@@ -1,0 +1,914 @@
+Multi-Programing OS --
+Multi-Tasking OS --
+
+Process States
+1) New (All the processes are present here, it is in secondary memory)
+2) Ready (when we want to excute any process, it will come in ready state, present inside RAM)
+3) Running (when we are executing a process, it will move to running state, present inside RAM)
+4) Terminate/Complete 
+5) Wait/Block (Processes are waiting for I/O Operation, like file read)
+6) Suspend Wait (whenever wait state is full, it will transfer some requests from wait state to suspend wait state, in secondary memory.)
+
+Long Term Scheduler
+-- Used to move the processes from New state to Ready state.
+
+Mid Term Scheduler
+-- Used to move the processes from Wait state to suspend wait state.
+
+Short Term Scheduler
+-- Used to move the processes from Ready state to Running state.
+
+Non-Preemptive Process -- Jb bhi CPU ke pass koi process aayegi wo usko pehle complete krega then new process pick krega, is known as non-preemptive scheduling.
+Preemptive Process -- Jb bhi CPU ke pass higher priority ki process aayegi wo current process ko waps se ready state me send kr dega, is known as preemptive scheduling.
+
+User Mode
+Whenever we right our program it will present in user mode.
+
+Kernel Mode
+when we want to access any property of Operating system, then we need to move into kernel mode
+
+System Calls
+System calls are nothing but a programaticle way to move from user mode to kernel mode.
+like
+1) Let suppose I want to print something, then it will be done in kernel mode. 
+sum print krna hai to, sum  calculate to user mode me hoga, add operation, but usko print krna hai to wo kernel mode me hoga.
+2) If we want to access/modify some files then it will be present in secondary memory.
+
+Types pf System Calls
+1) File Related  -- read(), write(), open(), close()
+2) Process Related -- fork, load, execute, wait, signal
+
+## Fork -- To develop multi-tasking scenario
+Used to create a child (return 0) process of a current/parent (return 1) process, 
+so that parent and child both processes will work independently. 
+
+Now Both Parent and CHild processes will run parallely.
+
+ex.
+int main()
+{
+    fork();
+    printf("Hello World!!");
+    return 0;
+}
+
+Output -- Two times Hello World!! will print, one because of parent and second because of child.
+
+Fok will create total 2^n processes
+where Parent Processes are - 1
+and Child Processes are - 2^n - 1.
+
+ex.
+int main()
+{
+    if(fork() && fork())
+    {
+        fork();
+    }
+    printf("Hello");
+    return 0;
+}
+
+Output: 4 times Hello will be printed.
+
+first fork of if condition,
+child (return 0)  -- one time Hello will be printed, and returns value as 0 -- so in case of AND operator result will be zero, so the fork present inside if condition will not call,
+parent (return 1) -- 
+
+second fork of if condition,
+child (return 0) -- one time Hello will be printed
+parent (return 1)
+
+now because of both forks parent are returning true value, 
+which means, if condition is statisfied, we are entering into if condition
+
+so the next fork will be called
+it will also create two copies, 
+child -- print hello
+parent -- print hello
+
+so total = 4 times
+
+-----------------------
+## Process vs Thread
+
+Process
+Processes are heavy-weight processes.
+System calls involved in the process, like Fork,
+OS treats different process differently,
+Different Process have different data, files, registers, stack.
+Constext Switching is Slower then Thread.
+Blocking a Process will not block the other process.
+Processes are In-dependent on each other.
+
+Thread
+Threads are light-weight process.
+NO-System calls involved in thread.
+All the User-Level threads treated as single task for the OS. 
+Threads will share same data, files, memory, but have different Registers.
+Context Switching is Faster. User Mode -> Kernel Mode. Or in PCB we need to store all the values of first process and need to go to another process.
+Blocking a thread will block entire process.
+Threads are Inter-dependent to each other.
+
+----------------------
+
+User-Level Thread vs Kernel-Level Thread
+
+User-Level Thread (responsibilty of application, or user level libraries)
+User-Level Threads are managed by User.
+These threads are faster then Kernel-level threads.
+Context Switching is faster then kernel-level threads. 
+If one user level threads perform blocking operation then all the threads will be blocked. 
+
+Kernel-Level Thread
+Kernel-Level Threads are managed by OS, here we will use system calls to create a thread.
+These threads are comparatively slower then User-Level Threads.
+Context Switching is slower then User-level threads.
+If one kernel-level threads perform blocking operation, No other kernel-threads will affect.
+---------------------
+
+## Scheduling Algorithm
+
+-- It is a way or Selecting a Process from Ready Queue/State and put in the CPU. 
+
+Non-Preemptive -- Job start hua to pehle complete hoga, waps ready queue me nhi jayega, direct terminate hoga.
+Preemptive -- Job time quanta and priority ke basis me kam krega, so yha ready queue me bhi ja skta hai.
+
+1) FCFS
+2) SJF
+3) priority
+4) Round Robin
+
+------------------------
+
+## Process Synchronization
+
+Types
+1) Serial 
+2) Parallel
+
+
+## Race condition
+Race conditions occurs when multiple processes access and modify shared resources in an unpredicatable order, leading to inconsistent results.
+
+int shared = 5
+
+p1                      p2
+x = shared          y = shared
+x++                 y--
+sleep(1)            sleep(1)
+shared = x          shared = y
+
+if we will complete p1 process first then shared value should be 4,
+if we will complete p2 process first then shared value should be 6,
+so in both of the cases, output is different, but actually it should be equal to 5.
+
+--------------------------
+
+## Critical Section
+Critical Section is a part of a program where shared resources accessed by various processes.
+(It is a place where shared variables or resources are present)
+
+p1                              p2
+
+non-critical Section            non-critical Section
+entry point Section             entry point Section
+critical section                critical section 
+exit point section              exit point section
+
+here
+Non-Critical Section -- non-common code of a program
+entry point section -- before going into critical section, a program has to execute this, to avoid race conditions.
+critical section -- here common code/variables are present which are used by other program also 
+exit point section -- program will terminate here.
+
+Now to synchronize the proces, we have to follow these conditions
+1) Mutual Exclusions -- mandatory 
+2) Progress -- mandatory 
+3) Bounded wait
+4) No Assumption related to hardware speed
+
+## Mutual Exclusions
+At a time only one process will execute its critical section, no other processes are allowed to execute their critical section.
+
+## Progress
+No Progress -- Let suppose one process is trying to go into critical section but somehow other process is blocking it, because of this, no processes are executing their critical section, and it become ideal
+Progress -- Processes are allowed to execute their critical section without blocking each other in called as Progress.
+
+## Bounded Wait
+It will ensures that a process requests entry to a critical section, there is a limit on the number of times other processes can enter before it does, 
+It will prevent from Starvation.
+(means ye sabhi processes to unke critical section ko execute krne me help krta hai/ya chance deta hai)
+
+Convoy Effect --
+Short Jobs get stuck behind one long job, is known as Convoy Effect.
+
+like 
+Process	Burst time
+P1	    24
+P2	    3
+P3	    3
+
+| P1                     | P2 | P3 |
+0                        24   27   30
+
+Process	CT	WT = CT − 0 − BT
+P1	    24	0
+P2	    27	24
+P3	    30	27
+Avg		        (0+24+27)/3 = 17 ✅
+----------
+
+Starvation -- it is a condition, where one process is executing the critical section continuously and not giving a chance to other processes to execute there critical section.
+
+## LOCK
+To solve the critical section problem, we will use LOCK variable.
+No mutual exclusion gurranteed.
+
+do
+{
+    acquire LOCK
+    critical section
+    release LOCK
+}
+
+Default value of LOCK = 0 -- critical section empty
+LOCK = 1 -- critical section occupied
+
+Pseudo code
+------------
+initialize with lock = 0
+while(lock == 1); // infinite loop
+lock = 1 // occupied LOCK
+critical section
+lock = 0 // release lock 
+
+example:
+
+lock = 0
+Process P1                  Process P2
+
+while(lock == 1);           while(lock == 1);
+lock = 1                    lock = 1 
+critical section            critical section
+lock = 0                    lock = 0  
+
+** Here Mutual Exclusion condition is violeting. In this scenario
+P1(first line, waiting on second line)
+P2(first line, waiting on second line) 
+P1(executed its second line)
+P2(executed its second line)  -- now both of the processes are present in critical section.
+
+To overcome this problem, we will use Test & Set Instruction 
+------------
+
+## Test & Set 
+
+lock = false
+while(test_and_set(&lock));
+Critical Section
+lock = false
+
+boolean test_and_set(bool *target)
+{
+    boolean r = *target;
+    *target = true;
+    return r;
+}
+
+In this case, we have combined both the lines used in Lock Instruction set. So that we are can avoid that particular scenario
+Because of this, we are achieving Mutual Exclusion here and also Progess is achieved.
+--------------------------
+
+third way, Turn variable
+
+-- It is a 2 Process Solution only
+-- Run in User Mode
+
+Pseudo code -- so at a time one process will go into its critical section.
+
+int turn  = 0
+
+NO Critical Section
+while(turn != 0);
+critical section
+turn = 1;
+
+--------------------------------------------------------------------
+
+## Semaphore
+It is a method or tool which is used to prevent Race Conditions in Process Synchronization.
+or
+Semaphore is an integer variable which is used in mutual exclusive manner by various concurrent cooperative processes in order to achieve Process Synchronization.
+
+Types of Semaphores
+1) Counting Semaphores -- -ve infinite to +ve infinite
+2) Binary Semaphore -- 0  or 1.
+
+Here we will use WAIT (or P()) and SIGNAL (or V()) operations to set and unset the value.
+
+ex.
+Semaphore S = 10, 
+So at a time total 10 processes can enter in critical section, 
+because of this, we can perform total 10 successfull opertions.
+If semaphore values are negative, it means processes are in blocked state, and we can't make any successful operation.
+
+-------------
+
+### Mutex vs Semaphore
+
+A mutex is a lock that lets one thread at a time use a resource. 
+A semaphore is a counter that lets up to N threads in, or lets one thread signal another.
+
+Mutex (mutual exclusion)
+-- Has two states: locked or unlocked.
+-- Has an owner: only the thread that locked it can unlock it.
+-- Use it to protect a critical section, such as shared data that only one thread may change at a time.
+
+Semaphore
+-- An integer counter with two operations:
+    wait() / P(): decrement the counter. If it's 0, block until it goes up.
+    signal() / post() / V(): increment the counter and wake up a waiting thread.
+-- Has no owner: any thread can signal it, not only the one that waited.
+-- Comes in two kinds:
+    Counting semaphore: the value goes from 0 to N, so it controls access to N identical resources.
+    Binary semaphore: the value is 0 or 1. It looks like a mutex but has no owner.
+
+-------------------------------------------
+
+Process Synchronization Problems
+1) Producer Consumer
+2) Reader Writer
+3) Dining Philosopher
+
+Difference between these Problems
+Each one models a different kind of conflict between processes, and each has a standard solution, usually built with semaphores or mutexes.
+
+1) Producer–Consumer (bounded buffer)
+Situation: One or more producers put items into a fixed-size buffer, and one or more consumers take items out.
+
+What can go wrong:
+
+A producer adds to a full buffer.
+A consumer takes from an empty buffer.
+Two processes change the buffer at the same time and corrupt it.
+Solution: three semaphores.
+
+
+mutex = 1        // only one process touches the buffer at a time
+empty = N        // number of empty slots
+full  = 0        // number of filled slots
+
+Producer:                 Consumer:
+  wait(empty)               wait(full)
+  wait(mutex)               wait(mutex)
+    add item                  remove item
+  signal(mutex)             signal(mutex)
+  signal(full)              signal(empty)
+Key idea: coordination between two kinds of processes. The producer has to wait for space, and the consumer has to wait for data.
+
+Real examples: message queues, keyboard input buffers, a display pipeline where the GPU produces frames and the display consumes them.
+
+2) Readers–Writers
+Situation: Many processes share some data. Readers only read it, and writers change it.
+
+Rules:
+
+Several readers at once are fine, because reading doesn't change anything.
+A writer needs exclusive access: no other writer and no readers.
+Solution (the readers-preference version):
+
+
+mutex = 1        // protects readCount
+wrt   = 1        // exclusive access for writers
+readCount = 0
+
+Writer:                   Reader:
+  wait(wrt)                 wait(mutex)
+    write                     readCount++
+  signal(wrt)                 if readCount == 1: wait(wrt)   // first reader locks out writers
+                            signal(mutex)
+                              read
+                            wait(mutex)
+                              readCount--
+                              if readCount == 0: signal(wrt) // last reader lets writers in
+                            signal(mutex)
+Key idea: different levels of access. Reads can share, writes must be exclusive.
+
+Problem with this version: if readers keep arriving, a writer may never get in. That's called writer starvation. The writers-preference and fair variants fix this.
+
+Real examples: databases, caches, configuration files. In C++, std::shared_mutex implements this pattern.
+
+3) Dining Philosophers
+Situation: Five philosophers sit at a round table with one chopstick between each pair. To eat, a philosopher needs both chopsticks, the left and the right one.
+
+What can go wrong:
+
+Deadlock: every philosopher picks up the left chopstick at the same moment. Each then waits for the right one forever.
+Starvation: one philosopher never gets both chopsticks.
+The naive version deadlocks:
+
+
+wait(chopstick[i])
+wait(chopstick[(i+1) % 5])
+  eat
+signal(chopstick[i])
+signal(chopstick[(i+1) % 5])
+Standard fixes:
+
+Let at most 4 philosophers sit at the table at once.
+Break the symmetry: odd-numbered philosophers pick up the left chopstick first, even-numbered ones the right.
+Pick up both chopsticks together, or neither (check both inside a critical section).
+Resource ordering: always pick up the lower-numbered chopstick first. This is the general rule for avoiding deadlock.
+Key idea: deadlock and starvation when each process needs several shared resources at the same time.
+
+Real examples: a thread that needs two locks at once, such as moving money between two bank accounts, or any system where tasks compete for several devices.
+
+
+-----------------------------------------------
+
+
+## Deadlock
+If two or more processes are happening of an event but that event never happens, then we can say these processes are involved in deadlock then that state is called deadlock.
+
+Conditions
+1) Mututal Exclusion
+2) No Pre-emption
+3) Hold and wait
+4) Circular Wait
+
+Algorithms in Deadlock
+1) Bankers Algorithm
+
+## Deadlock ignorance
+Deadlock ignorance is the most widely used technique in Windows and Linux operating systems, where the system simply restarts upon deadlock occurrence, avoiding complex algorithms that could impact performance
+
+## Deadlock prevention
+Deadlock prevention involves eliminating one of the four necessary conditions: mutual exclusion, no pre-emption, hold and wait, or circular wait
+
+------------------------------
+
+### Memory Management
+Method of Managing the Primary memory, memory utiliation should be efficient.
+
+-- All the programs are sitting ideal in Secondary Memory, then if CPU wants to execute any of the program, we need to copy that program in RAM. 
+
+-- Degree of Multiprogramming
+    At a time how many programs we can store in RAM is degree of mutltiprograming.
+    It will show how we are utilizing our CPU.
+
+# Memory Management Techniques
+1) Contiguos
+    a) Fixed/Static Partition
+    b) Variable/Dynamic Partition
+2) Non-Contiguos
+    a) Paging
+    b) Mutli Level Paging
+    c) Inverted Paging
+    d) Segmentation
+    e) Segmented-Paging
+
+
+## Contiguos Memory Allocation
+
+# Fixed Partition
+-- Number of partitions are fixed (memory partitions are size pre-defined).
+-- Size of partitions are not fixed.
+
+Problems/Limitations with Fixed Partitions
+a) Internal Fragmentation -- It is memory that is wasted inside an allocated block, means current block size is higher then process size.
+b) Limit in process size 
+c) Degree of Multiprogramming is violeting 
+d) External Fragmentation -- It happens when there is enough space/free memory in total to satisfy an another request. But these are present in different partitions or non-contiguos blocks.
+
+# Variable Partition
+-- We will only assign the memory when process comes in memory/RAM.
+-- Handles Internal Fragmentation but may not handles External Fragmentation.
+-- No limitations on number of processes and there sizes also.
+
+Problem Occurs in Variable Partition
+-- External Fragementation
+-- Allocation/De-allocation of hole area is complex
+
+How external fragementation is occur?
+Jb koi process complete hogi to wo memory se release hogi, jo memory me uski place pr whole create kregi.
+Now ab koi new process aa rhi hai to uske liye bhi hum contiguous memory allocate nahi kr pa rhe hai, 
+because of this in dynamic memory allocation, external fragmentation will occur.
+
+To resolve this, we will use Compaction.
+# Compaction
+Processes ko order me put krte jao every time, so that we will get empty slots at last,
+but yha every time we need to stop the current process and need to change its address, which is not a good way to handle it,
+
+------------------------------------
+
+## Non-Contiguos Memory Allocation
+Here processes can be split and then can store them in memory.
+let suppose we have two holes and each size is 4KB, 
+and our process size is 8KB, 
+now in case of contiguos -- we can't store this process
+but in case of non-contiguos -- we can split our process and store them in two places.
+
+-- with this solution, we are removing External Fragmentation Problem.
+
+-- pehle hum run-time me process ko pura ek sath fit krte the empty hole me, 
+    but in Non-contiguos, hum process ko secondary memory me hi divide kr denge.
+    process divides in secondary memory -- called pages
+    also me will divide our Main Memory / RAM also -- called frames
+
+    and here, Page Size == Frame Size always
+
+
+# Paging
+Here we will divide the processes into Pages, and the Page size is equal to the Frame size defined in main memory.
+
+## Page table
+Page table contains the addresses of frames, which are present in main memory.
+Nummber of entires in a page table equals to number of pages in a process.
+Each process have its own page table.
+-- Each page table contains those many entries which are equal to the number of pages present in that process.
+    ex Process size = 2KB -- we have divided into 2 pages, 1KB each, 
+        so in page table only two entries will be there.
+
+CPU will always assign Logical addresses
+Logical Address = page number + page offset (size of page)
+ 
+Main memory address is called as Physical Address
+Physical Address = frame number + frame offset (size of frame)
+
+Logical address is generated by CPU, which will help me to tell the page number and byte number.
+then we have to map it with the physical address, 
+Frame offset is always equal to Page offset, because we are enter changing the sequence of bytes.
+this process is done by memory management unit with the help of page table.
+
+
+-------------
+
+## Page table
+--Page is used by Memory Management Unit (MMU) to convert Logical Addresses into Physical Addresses.
+-- Flow is like this
+
+Logical Address --> Page table (stores frame number) --> Physical Address
+
+Page Table Entry 
+Frames No -> Valid/Invalid bit -> Protection(Read, Write, Execute) -> Reference bit -> Caching -> Dirty Bit
+
+## Inverted Page Table 
+-- let suppose we have 100 processes, then we need to create 100 PT for them, and also we need to store them into our Main Memory. which is simply a waste of memory.
+-- To overcome from this problem, we will create one single PT, which is known as Global Page Table.
+
+Global/Inverted Page Table
+-- in normal PT, we will create a PT jisme jitne number of pages hai utne page honge, and each page will stores the frame number.
+-- But in case of Inverted PT, yha PT ki size number of frames hogi, and each frame will store the page number. Along with Page number, we will store its process id/number also.
+-- Because of this, the searching time is increased here, Linear Search will be used here (Drawback). 
+
+Formula's
+1) Logical Address / Virutal Address
+    total bits == no of pages + each page size
+
+2) Physical Address
+    total bits == no of frames + each frame/page size
+
+3) Page table size
+    PT Size = No. of pages * Page/Frame Size
+
+4) Inverted PAge Table Size 
+    IPT Size = No. of Frames * Page/Frame Size 
+--------------------------------------------------------------------
+
+## Thrashing
+Thrashing: When the page fault rate becomes very high, the system spends most of its time swapping pages between main memory and disk instead of executing processes. 
+Processes keep waiting for page I/O, so the CPU sits idle and CPU utilization drops sharply. The OS may then add more processes to raise utilization, which causes even more page faults and makes thrashing worse.
+
+It's actually the other way round:
+
+1. On a page fault, the page has to be read from disk, which is slow I/O.
+2. While that happens, the process is blocked waiting for the disk.
+3. When most processes are waiting for pages, nothing is ready to run, so the CPU sits idle.
+4. The system spends its time swapping pages in and out instead of running programs.
+5. So the CPU isn't overloaded. It's waiting, which is why utilization falls sharply.
+
+The vicious cycle
+This is the part that makes it thrashing:
+
+1. Many processes are in memory, and each one gets too few frames.
+2. Page faults increase, and processes wait on disk I/O.
+3. CPU utilization drops.
+4. The OS sees low CPU use and thinks the system is underloaded, so it admits more processes (raises the degree of multiprogramming).
+5. Each process now gets even fewer frames, so there are even more page faults, and things get worse.
+
+CPU utilization
+   │        ╱‾‾╲
+   │      ╱     ╲
+   │    ╱        ╲   ← thrashing starts
+   │  ╱            ╲
+   │╱                ╲___
+   └──────────────────────→ degree of multiprogramming
+
+How to Achieve/Handle this?
+1) Increase Main Memory / RAM Size
+2) Decrease Degree of multiprograming
+    Lower the degree of multiprogramming: suspend or swap out some processes.
+
+3) Working set model: give each process enough frames to hold the pages it's actively using.
+4) Page fault frequency (PFF): if a process's fault rate is too high, give it more frames. If it's too low, take some away.
+
+
+--------------------------------
+
+## Segmentation
+It is method in which we will divide our processes into parts/segements then we will put them into main memory.
+
+Paging vs Segmentation
+
+-- In Paging, we will divide a Process into number of pages, and each page size is same,
+-- But in Segmentation, we will divide each process into segments, and each segments are of variable size.
+
+-- What segmentation actually guarantees is that related code and data stay together in one segment.
+-- In paging, a function may be cut into pieces based on the page size
+    (if it crosses a page boundary, part of it goes into one page and the rest into the next).
+
+That matches the programmer's view of the program (code, data, stack, functions), and it makes protection and sharing easier.
+
+# Segment Table
+    total bits = base addess + size of segment
+
+# Now, here Logical Address will divide into two parts
+    total bits = Segment Number + Segment Size
+
+-------------------------------------
+
+## Overlay 
+When process size is higher then the current main memory size, then we will use overlay concept to store the process into main memory.
+This method will be used in Embedded Systems.
+
+How?
+-- we will divide the process into parts, and at a time we will copy one part into the main memory and execute it. Then we will realese it from main memory so that other part will come into main memory.
+
+Now how much size of main memory we need to define?
+-- we will choose max size of partition and based on this we will assign main memory size.
+
+Ex. Part1 80 KB, Part2 90 KB
+Symbol Table 30KB, Common Routine 20KB, Overlay Driver 10KB
+
+Main Memory Size -- Part1 + Symbol Table + CR + OD ==> 140KB
+Main Memory Size -- Part2 + Symbol Table + CR + OD ==> 150KB 
+so we will define the main memory size as 150KB.
+
+----------------------------------------
+
+## Virtual Memory
+-- It will provide an illusion to a programmer that a proces whose size is larger then main memory will also be executed.
+-- Here we will copy only those pages of process which is required, sabhi pages ko nhi layenge. We will do this using Swap-in Swap-out or Roll-In and Roll-Out operations.
+-- So because of this, we will store multiple process pages in main memory. Jisse degree of programming bhi achieve ho jayegi and page fault hone ke chances reduce ho jayenge.
+
+
+CPU ne kuch page ki information mangi, MMU MM me jake PT ko access kregi and identify kregi ki us PT me wo page number hai ya nhi
+if it is present then it is page hit
+if it is not present then it is page miss/fault
+
+-- Ab jo page fault hoga uski wajh se CPU ek trap/interrupt generate krega and us page ko secondary memory se main memory me lekr aayega (in this scenario, CPU User se control le lega, user mode --> kernel mode).
+-- After copying the page in main memory again CPU will generate an interrupt, (now mode will be Kernel Mode --> User Mode)
+
+## Locality of Reference
+-- When we will copy a page from secondary memory to main memory we will not only copy the single page, but we will copy its neighbour/adjacent pages also, because of this we will reduce the page fault.
+
+Overall flow 
+1) CPU request for a certain page, MMU use PT to identify the respective page in a PT. 
+2) If it is present then np, if not present then generate an interrupt, (this time modes will switch from USER Mode to KERNEL Mode)
+3) Now CPU/OS will verify whether the request is genuine or not
+4) Then it will copy the respective Page from secondary memory to main memory. (here mode will change again, Kernel Mode --> User Mode)
+5) Now MMU will update this page details from MM to PT.
+6) Now PT will share this page information to CPU.
+
+
+Effective Memory Access Time == P * Page fault service time + (1-p) * Main memory access time.
+where P = Probability of Page fault 
+
+------------------------------------------------------
+
+### Cache Memory 
+-- A small, fast memory (L1, L2, L3) that holds copies of data and instructions from RAM.
+-- Purpose: avoid slow trips to RAM for the actual contents.
+-- It's looked up after the address has been translated. Most CPUs look up the cache using the physical address.
+
+### TLB (Translation Look-Aside Buffer)
+-- A small, fast cache for page table entries, in other words page number → frame number.
+-- It's part of the MMU (Memory Management Unit).
+-- Purpose: speed up the conversion from a logical address to a physical address.
+
+
+
+Logical address (page no., offset)
+        ↓
+   TLB lookup ──hit──→ frame no. → physical address
+        │
+       miss
+        ↓
+   Page table in RAM → frame no. (and update the TLB)
+
+
+### TLB vs Cache memory
+-- No. Both are small, fast memories that keep recently used things close to the CPU, but they store different things and speed up different steps.
+    Cache stores data and instructions from RAM.
+    TLB stores address translations: which frame a page is in.
+
+CPU → logical address
+        ↓
+      TLB          ← "Where is this page?"  (address translation)
+        ↓
+  physical address
+        ↓
+      Cache        ← "Do I already have this data?"  (data)
+        ↓ miss
+       RAM
+        ↓ page fault (page not in RAM)
+       Disk
+
+----
+Comparison --
+
+	                    TLB	                                Cache memory
+Stores	            Page → frame mappings	            Data and instructions
+Speeds up	        Address translation	                Data access
+Part of	            MMU	                                CPU memory hierarchy (L1/L2/L3)
+Used with	        Paging / virtual memory	            Every memory access
+Size	            Very small              	        KBs (L1) to MBs (L3)
+On a miss	        Look up the page table in RAM	    Fetch from the next cache level or RAM
+Order of lookup	    First	                            After translation (usually)
+
+EMAT = h × (t_TLB + t_mem) + (1 − h) × (t_TLB + 2 × t_mem)
+where 
+h = TLB hit ratio
+t_TLB = time taken by TLB (or accessing the PT, which is also present in the main memory)
+t_mem = time taken by memory
+
+----------------------------
+
+### Page Replacement Algorithms
+
+## Belady's Anomaly
+
+When we will increase the frame number but it will increase the page fault numbers also instead of decreasing it, in known as Belady's Anomoly. 
+This will come in FCFS only.
+
+# FCFS
+# Optimal Page Replacement
+-- Replce the page which is not used in longest dimension of time in future. 
+
+# Least Recently Used (LRU)
+-- Replace the last Recently used page in the Past.
+
+# Most Recently Used (MRU)
+-- Replace the most recently used page in the Past.
+
+
+----------------------------------------
+
+### File System Module in OS
+-- IT will manage the File operations done by an OS.
+-- It is a software based solution.
+
+-- File ==> it is a collection of data/information.
+
+# Operations on File
+-- create
+-- Read
+-- Write
+-- Delete
+-- Truncate
+-- Reposition
+
+---------------------------------------------
+
+## Memory Segments
+-- Segments -- Regions/Sections of a Process's Virtual Address Space.
+-- When a program is loaded, the OS lays its memory out as a few separate regions, and each kind of variable goes into a particular one.
+
+    A process's memory has five regions, from low address to high:
+        -- text: code and read-only constants such as string literals
+        -- data: initialized globals and statics
+        -- BSS: uninitialized or zero globals and statics, zero-filled by the loader
+        -- heap: malloc/new, growing upward
+        -- stack: local variables, function arguments and return addresses, growing downward
+        -- Static locals go in data or BSS, not the stack. A pointer and the memory it points to can be in different regions.
+
+
+High address
+┌──────────────┐
+│    Stack     │  ↓ grows down
+├──────────────┤
+│      ↕       │  (free space)
+├──────────────┤
+│     Heap     │  ↑ grows up
+├──────────────┤
+│     BSS      │
+├──────────────┤
+│     Data     │
+├──────────────┤
+│  Text (code) │
+└──────────────┘
+Low address
+
+-- Locals go on the stack, malloc goes on the heap, initialized globals and statics go in data, zero or uninitialized ones go in BSS, and code and literals go in text.
+-- On Linux you can see this with size a.out, which prints the text, data and bss sizes.
+
+
+┌──────────────┐ high
+│    Stack     │  local variables          (you knew this)
+│      ↓       │
+│      ↑       │
+│     Heap     │  malloc / new             (you knew this)
+├──────────────┤
+│     BSS      │  globals/statics = 0 or uninitialized
+│     Data     │  globals/statics with a non-zero value
+│     Text     │  code + string literals (read-only)
+└──────────────┘ low
+
+
+--------------------------------
+
+## Memory Leak vs Dangling pointer
+
+Memory Leak -- A memory leak happens when allocated memory is never freed after it’s no longer needed (leaving occupied memory behind).
+
+example
+void leak_example(void) {
+    int *p = malloc(sizeof(int) * 10);
+    p = malloc(sizeof(int) * 20); // First block is now unreachable/leaked
+    free(p);
+}
+
+Dangling Pointer --  a dangling pointer is a pointer that still holds the address of memory that has already been freed or gone out of scope.
+
+example
+int *dangling_example(void) {
+    int *p = malloc(sizeof(int));
+    *p = 42;
+    free(p);
+    return p; // Caller gets a dangling pointer
+}
+
+## How to prevent them?
+-- The classic trap: 
+    Overwriting a pointer without freeing leaks memory; freeing memory and setting the pointer to NULL (or nullptr) prevents dangling dereferences—though freeing twice (double free) is still a bug.
+
+-- Modern C++: 
+    Prefer RAII containers (std::vector) and smart pointers (std::unique_ptr, std::shared_ptr, and non-owning std::weak_ptr / references) over manual new/delete.
+
+----------------------------------
+
+
+## Thread vs Multi-Threading
+-- A thread is a single flow of execution within a process. 
+-- Multithreading is running several threads concurrently in the same process, sharing memory, to use multiple cores and stay responsive. 
+-- It needs synchronization, such as mutexes or atomics, to avoid race conditions.
+
+
+-- A thread is a single flow of execution inside a program. 
+-- Multithreading means running several threads at the same time inside one program.
+
+Thread
+-- A thread is the smallest unit of execution the OS schedules: one sequence of instructions running one after another.
+-- Every program starts with one thread, the main thread, which runs main().
+-- A program that only ever uses that one thread is called single-threaded. It does one task at a time.
+
+int main() {
+    taskA();    // runs first
+    taskB();    // waits for taskA to finish
+}
+
+Multithreading
+-- Multithreading means a single process runs several threads concurrently. On a multi-core CPU they can run in parallel. like if we have OctaCore processer then 8 threads will run parallely.
+-- All threads in a process share its memory (global variables, the heap) but each has its own stack and registers.
+
+#include <iostream>
+#include <thread>
+using namespace std;
+
+void taskA() { cout << "Task A running" << endl; }
+void taskB() { cout << "Task B running" << endl; }
+
+int main() {
+    thread t1(taskA);    // start a new thread running taskA
+    thread t2(taskB);    // start another thread running taskB
+
+    t1.join();           // wait for t1 to finish
+    t2.join();           // wait for t2 to finish
+
+    cout << "Both done" << endl;
+}
+
+Other useful functions
+
+Method	                                                    Meaning
+
+thread t(func, args...)	                            Create a thread and start it running func(args...)
+t.join()	                                        Wait for t to finish
+t.detach()	                                        Let t run on its own. You can't wait for it any more
+t.joinable()	                                    true if you can still join() or detach() it
+this_thread::get_id()	                            The ID of the thread that's currently running
+this_thread::sleep_for(chrono::milliseconds(100))	Pause the current thread for 100 ms (needs <chrono>)
+
+
+----------------------------------------------------------
